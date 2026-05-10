@@ -1,0 +1,7 @@
+com\sso\auth\controller\LoginController.class
+com\sso\auth\config\ResourceServerConfig.class
+com\sso\auth\config\WebSecurityConfig.class
+com\sso\auth\controller\UserInfoController.class
+com\sso\auth\config\AuthorizationServerConfig.class
+com\sso\auth\config\AuthorizationServerConfig$CustomTokenEnhancer.class
+com\sso\auth\AuthServerApplication.class

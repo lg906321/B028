@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>业务系统 - 控制台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar h1 { font-size: 20px; }
+        .user-info { display: flex; align-items: center; gap: 15px; }
+        .user-name {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+        .btn-logout {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .btn-logout:hover { background: rgba(255,255,255,0.3); }
+        
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .welcome {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .welcome h2 { color: #333; margin-bottom: 10px; }
+        .welcome p { color: #666; }
+        .success-badge {
+            display: inline-block;
+            background: #d4edda;
+            color: #155724;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .card-header {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 600;
+            color: #333;
+        }
+        .card-body {
+            padding: 20px;
+        }
+        .token-box {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 12px;
+            word-break: break-all;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .info-item:last-child { border-bottom: none; }
+        .info-label { color: #666; font-size: 14px; }
+        .info-value { 
+            color: #333; 
+            font-size: 14px; 
+            font-weight: 500;
+            word-break: break-all;
+            max-width: 60%;
+        }
+        .authority-tag {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin: 2px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>🏢 业务系统控制台</h1>
+        <div class="user-info">
+            <span class="user-name" th:text="'👤 ' + ${username}">用户名</span>
+            <form th:action="@{/logout}" method="post" style="display:inline">
+                <button type="submit" class="btn-logout">退出登录</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="welcome">
+            <span class="success-badge">✅ OAuth2 授权码模式登录成功</span>
+            <h2>欢迎来到业务系统，<span th:text="${username}">用户</span>！</h2>
+            <p>您已通过单点登录认证中心成功登录，可以访问以下受保护的资源。</p>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <div class="card-header">🔑 访问令牌 (Access Token)</div>
+                <div class="card-body">
+                    <div class="token-box" th:text="${accessToken}">token...</div>
+                    <div class="info-item">
+                        <span class="info-label">令牌类型</span>
+                        <span class="info-value" th:text="${tokenType}">Bearer</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">过期时间</span>
+                        <span class="info-value" th:text="${tokenExpiresAt}">N/A</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">🆔 身份令牌 (ID Token)</div>
+                <div class="card-body">
+                    <div class="token-box" th:text="${idToken}">id_token...</div>
+                    <div class="info-item">
+                        <span class="info-label">用户名</span>
+                        <span class="info-value" th:text="${username}">N/A</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">邮箱</span>
+                        <span class="info-value" th:text="${email} ?: '未提供'">N/A</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">🔄 刷新令牌 (Refresh Token)</div>
+                <div class="card-body">
+                    <div class="token-box" th:text="${refreshToken}">refresh_token...</div>
+                    <p style="margin-top:15px;color:#666;font-size:13px;">
+                        可使用刷新令牌在访问令牌过期后获取新的访问令牌，无需用户重新登录。
+                    </p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">👤 用户权限</div>
+                <div class="card-body">
+                    <div>
+                        <th:block th:each="auth : ${authorities}">
+                            <span class="authority-tag" th:text="${auth.authority}">ROLE_USER</span>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">📋 用户属性</div>
+                <div class="card-body">
+                    <div th:each="entry : ${attributes}">
+                        <div class="info-item">
+                            <span class="info-label" th:text="${entry.key}">key</span>
+                            <span class="info-value" th:text="${entry.value}">value</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">🔗 测试 API</div>
+                <div class="card-body" style="line-height:2;">
+                    <p><strong>公开接口:</strong> <a href="/api/public" target="_blank">/api/public</a></p>
+                    <p><strong>受保护接口:</strong> <a href="/api/protected" target="_blank">/api/protected</a></p>
+                    <p><strong>管理员接口:</strong> <a href="/api/admin" target="_blank">/api/admin</a> (需 ADMIN 角色)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

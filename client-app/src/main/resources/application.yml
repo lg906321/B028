@@ -1,0 +1,39 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: client-app
+  thymeleaf:
+    cache: false
+  security:
+    oauth2:
+      client:
+        registration:
+          client-app:
+            client-id: client-app
+            client-secret: secret123
+            client-authentication-method: basic
+            authorization-grant-type: authorization_code
+            redirect-uri: http://127.0.0.1:8081/login/oauth2/code/client-app
+            scope: read,write,trust
+            client-name: Client App
+        provider:
+          client-app:
+            authorization-uri: http://127.0.0.1:8080/oauth/authorize
+            token-uri: http://127.0.0.1:8080/oauth/token
+            user-info-uri: http://127.0.0.1:8080/api/userinfo
+            jwk-set-uri: http://127.0.0.1:8080/oauth/token_key
+            user-name-attribute: user_name
+
+security:
+  oauth2:
+    resource:
+      user-info-uri: http://127.0.0.1:8080/api/userinfo
+      token-info-uri: http://127.0.0.1:8080/oauth/check_token
+      prefer-token-info: false
+
+logging:
+  level:
+    org.springframework.security: DEBUG
+    org.springframework.security.oauth2: DEBUG
